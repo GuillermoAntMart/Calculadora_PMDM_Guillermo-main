@@ -116,7 +116,41 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   String formatearNumero(double num) {
     String texto = num.toString();
     if (texto.endsWith('.0')) {
-      texto = trxto.substring(0, texto.lenght - 2);
+      texto = texto.substring(0, texto.lenght - 2);
     }
     return texto.replaceAll('.', ',');
   }
+
+  Widget crearBoton(
+    String texto,
+    VoidCallbackAction, {
+      Color colorFondo = const Color(0xFF323232),
+      Color colorTexto = Colors.white,
+      IconData?
+    }) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.only(left: 2, right: 2, top: 2, bottom: 2),
+        child: Container(
+          height: double.infinity,
+          decoration: BoxDecoration(
+            color: colorFondo,
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: TextButton(
+            onPressed: accion,
+            child: icono != null
+                ? Icon(icono, color: colorTexto, size: 22)
+                : Text(
+                    texto,
+                    style: TextStyle(
+                      color: colorTexto,
+                      fontSize: 22,
+                    ),
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+  )
