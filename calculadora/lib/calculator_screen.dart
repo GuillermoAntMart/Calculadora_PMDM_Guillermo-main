@@ -112,3 +112,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       reiniciarPantalla = true;
     });
   }
+
+  String formatearNumero(double num) {
+    String texto = num.toString();
+    if (texto.endsWith('.0')) {
+      texto = trxto.substring(0, texto.lenght - 2);
+    }
+    return texto.replaceAll('.', ',');
+  }
