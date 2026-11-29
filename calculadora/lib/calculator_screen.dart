@@ -1,7 +1,8 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:math_expressions/math_expressions.dart';
 
 class CalculatorScreen extends StatefulWidget {
-  const CalculatorScreen({super.key});
+  const CalculatorScreen({Key? key}) : super(key: key);
 
   @override
   State<CalculatorScreen> createState() => _CalculatorScreenState();
@@ -9,17 +10,19 @@ class CalculatorScreen extends StatefulWidget {
 
 class _CalculatorScreenState extends State<CalculatorScreen> {
   String display = '0';
-  double primerNumero = 0;
-  String operador = '';
   bool reiniciarPantalla = false;
 
-  void pulsarNumero(String numero) {
+  void pulsarTecla(String valor) {
     setState(() {
       if (display == '0' || display == 'Error' || reiniciarPantalla) {
-        display = numero;
+        if (valor == '+' || valor == '−' || valor == '×' || valor == '÷') {
+          display = '0$valor';
+        } else {
+          display = valor;
+        }
         reiniciarPantalla = false;
       } else {
-        display = display + numero;
+        display = display + valor;
       }
     });
   }
@@ -28,17 +31,84 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     setState(() {
       if (reiniciarPantalla || display == 'Error') {
         display = '0,';
-        reiniciarPantalla = false; 
-      } else if (!display.contains(',')) {
-        display = '$display,';
+        reiniciarPantalla = false;
+      } else {
+        display = display + ',';
       }
     });
   }
 
-  void pulsarOperador(String op) {
+  void pulsarIgual() {
     setState(() {
-      primerNumero = double.tryParse(display.replaceAll(',', '.')) ?? 0;
-      operador = op;
-      reiniciarPantalla = true;  
+      try {
+        String expresion = display
+            .replaceAll('×', '*')
+            .replaceAll('÷', '/')
+            .replaceAll('−', '-')
+            .replaceAll(',', '.');
+
+        GrammarParser p = GrammarParser();
+        Expression exp = p.parse(expresion);
+        ContextModel cm = ContextModel();
+        double resultado = exp.evaluate(EvaluationType.REAL, cm);
+
+        if (resultado.isInfinite || resultado.isNaN) {
+          display = 'Error';
+        } else {
+          display = formatearNumero(resultado);
+        }
+      } catch (e) {
+        display = 'Error';
+      }
+      reiniciarPantalla = true;
+    });
+  }
+
+  void operacionEspecial(String tipo) {
+    setState(() {
+      if (tipo == 'C' || tipo == 'CE') {
+        display = '0';
+        reiniciarPantalla = false;
+        return;
+      }
+
+      if (tipo == 'DEL') {
+        if (display == 'Error' || display.length <= 1) {
+          display = '0';
+        } else {
+          display = display.substring(0, display.length - 1);
+        }
+        return;
+      }
+
+      double actual = double.tryParse(display.replaceAll(',', '.')) ?? 0;
+      double resultado = actual;
+
+      if (tipo == '+/-') {
+        resultado = -actual;
+      } else if (tipo == '%') {
+        resultado = actual / 100;
+      } else if (tipo == '1/x') {
+        if (actual == 0) {
+          display = 'Error';
+          reiniciarPantalla = true;
+          return;
+        }
+        resultado = 1 / actual;
+      } else if (tipo == 'x²') {
+        resultado = actual * actual;
+      } else if (tipo == '√') {
+        if (actual < 0) {
+          display = 'Error';
+          reiniciarPantalla = true;
+          return;
+        }
+        GrammarParser p = GrammarParser();
+        Expression exp = p.parse('sqrt($actual)');
+        resultado = exp.evaluate(EvaluationType.REAL, ContextModel());
+      }
+
+      display = formatearNumero(resultado);
+      reiniciarPantalla = true;
     });
   }
